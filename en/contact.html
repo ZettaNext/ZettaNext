@@ -60,8 +60,8 @@
 
     <main>
         <!-- Page Header -->
-        <section class="section">
-            <div class="container" style="padding-top: 280px;">
+        <section class="section page-header">
+            <div class="container">
                 <div class="section-header">
                     <span class="badge">Expert Support</span>
                     <h2>Ready to Bring Your Project to <span class="text-gradient">Life?</span></h2>
@@ -105,7 +105,6 @@
                         <h3>Request a Quote</h3>
                         <p style="margin-bottom: 20px; color: var(--text-secondary);">Tell us about your needs.</p>
 
-                        <!-- Honeypot anti-spam: humans don't see it, bots fill it -->
                         <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
                             <label for="company_website">Do not fill this field</label>
                             <input type="text" id="company_website" name="_gotcha" tabindex="-1" autocomplete="off">
@@ -128,8 +127,7 @@
 
                         <div class="form-group">
                             <label for="service">Main Interest</label>
-                            <select id="service" name="service"
-                                style="width: 100%; background: var(--bg-alt); border: 1px solid var(--glass-border); padding: 14px 20px; border-radius: 8px; color: white; margin-bottom: 20px;">
+                            <select id="service" name="service">
                                 <option value="" disabled selected>Select a service</option>
                                 <option value="website">Website Development</option>
                                 <option value="custom_system">Custom System Development</option>
@@ -160,7 +158,6 @@
                 <div class="section-header">
                     <h2>Frequently Asked <span class="text-gradient">Questions</span></h2>
                 </div>
-                <!-- Simple FAQ grid -->
                 <div class="services-grid">
                     <div class="service-card" style="text-align: left;">
                         <h4 style="margin-bottom: 10px; color: #fff;">How much does a website cost?</h4>

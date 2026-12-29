@@ -1,16 +1,21 @@
 // Mobile Menu Toggle
 const hamburger = document.querySelector('.hamburger');
 const navMenu = document.querySelector('.navbar ul');
+const header = document.getElementById('header');
 
-hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
-});
+if (hamburger && navMenu) {
+    hamburger.addEventListener('click', () => {
+        const isOpen = hamburger.classList.toggle('active');
+        navMenu.classList.toggle('active', isOpen);
+        if (header) header.classList.toggle('menu-open', isOpen);
+    });
 
-document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
-    hamburger.classList.remove('active');
-    navMenu.classList.remove('active');
-}));
+    document.querySelectorAll('.nav-link').forEach(n => n.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('active');
+        if (header) header.classList.remove('menu-open');
+    }));
+}
 
 // Language Switcher Toggle
 const langSwitcher = document.querySelector('.lang-switcher');
@@ -31,15 +36,15 @@ if (langToggle) {
 }
 
 // Header Scroll Effect
-const header = document.getElementById('header');
-
-window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-        header.classList.add('scrolled');
-    } else {
-        header.classList.remove('scrolled');
-    }
-});
+if (header) {
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
+        }
+    });
+}
 
 // Scroll Reveal Animation
 const revealElements = document.querySelectorAll('.section-header, .service-card, .about-content, .about-image, .contact-wrapper, .hero-content');
@@ -130,56 +135,44 @@ if (codeElement) {
             const token = codeSnippet[currentTokenIndex];
             const text = token.text;
 
-            // Create span for token if starting new token
             if (currentCharIndex === 0) {
                 const span = document.createElement('span');
                 if (token.class) span.className = token.class;
                 codeElement.appendChild(span);
-                // Also remove cursor from previous spot and add to new
             }
 
-            // Get the last span
             const currentSpan = codeElement.lastElementChild;
             currentSpan.textContent += text[currentCharIndex];
 
-            // Move cursor
             updateCursor();
 
             currentCharIndex++;
             if (currentCharIndex >= text.length) {
                 currentTokenIndex++;
                 currentCharIndex = 0;
-                setTimeout(typeCode, 30); // Delay between tokens
+                setTimeout(typeCode, 30);
             } else {
-                setTimeout(typeCode, 20 + Math.random() * 30); // Random typing speed
+                setTimeout(typeCode, 20 + Math.random() * 30);
             }
         }
     }
 
-    // Add cursor element initially
     const cursor = document.createElement('div');
     cursor.className = 'cursor';
     codeElement.parentNode.appendChild(cursor);
 
     function updateCursor() {
-        // Just keeping it simple, cursor stays at end
     }
 
-    // Start typing after a delay
     setTimeout(typeCode, 1000);
 }
 
-// Contact Form Handler (front-only via Formspree - sem backend próprio)
-// IMPORTANTE: no painel do Formspree restrinja o domínio permitido para
-// https://www.zettanext.com.br e ative reCAPTCHA/honeypot lá também.
+// Contact Form
 const contactForm = document.getElementById('contact-form');
 const formMessage = document.getElementById('form-message');
 
-// Endpoint público do Formspree (por design é visível no front).
-// Abuso é mitigado com honeypot + tempo mínimo + rate-limit abaixo.
 const FORMSPREE_URL = 'https://formspree.io/f/mykykgpl';
 
-// Serviços aceitos (PT + EN). Qualquer outro valor é rejeitado.
 const ALLOWED_SERVICES = new Set([
     'website',
     'sistema_personalizado', 'estoque', 'agendamento', 'financas', 'dados',
@@ -211,7 +204,6 @@ if (contactForm) {
         const submitButton = contactForm.querySelector('button[type="submit"]');
         const originalButtonText = submitButton.textContent;
 
-        // 1. Honeypot: bots preenchem campo invisível. Finge sucesso e aborta.
         const honeypot = contactForm.querySelector('input[name="_gotcha"]');
         if (honeypot && honeypot.value) {
             showFormMessage('ok', isEnglish
@@ -221,7 +213,6 @@ if (contactForm) {
             return;
         }
 
-        // 2. Tempo mínimo de preenchimento (3s) — bloqueia bots instantâneos.
         if (Date.now() - FORM_LOAD_TIME < 3000) {
             showFormMessage('error', isEnglish
                 ? '✗ Please wait a few seconds and try again.'
@@ -229,7 +220,6 @@ if (contactForm) {
             return;
         }
 
-        // 3. Rate-limit client-side (1 envio / 60s por navegador).
         try {
             const last = Number(localStorage.getItem('zn_last_submit') || 0);
             if (Date.now() - last < RATE_LIMIT_MS) {
@@ -238,16 +228,14 @@ if (contactForm) {
                     : '✗ Você já enviou uma mensagem. Aguarde um minuto antes de tentar de novo.');
                 return;
             }
-        } catch (_) { /* localStorage indisponível: segue sem rate-limit */ }
+        } catch (_) { }
 
-        // 4. Coleta + normalização (trim) com limites rígidos.
         const rawName = document.getElementById('name').value.trim().slice(0, 100);
         const rawEmail = document.getElementById('email').value.trim().slice(0, 254);
         const rawPhone = document.getElementById('phone').value.trim().slice(0, 30);
         const rawService = document.getElementById('service').value.trim().slice(0, 50);
         const rawMessage = document.getElementById('message').value.trim().slice(0, 2000);
 
-        // 5. Validação estrita (não confia só no `required` do HTML).
         if (rawName.length < 2 || rawName.length > 100 || /[\r\n<>]/.test(rawName)) {
             showFormMessage('error', isEnglish ? '✗ Please enter a valid name.' : '✗ Informe um nome válido.');
             return;
@@ -300,11 +288,9 @@ if (contactForm) {
                     : '✓ Mensagem enviada com sucesso! Entraremos em contato em breve.');
                 contactForm.reset();
             } else {
-                throw new Error('Formspree rejected the request');
+                throw new Error('Request rejected');
             }
         } catch (error) {
-            // Não expõe detalhes internos ao usuário nem loga dados do formulário.
-            console.error('Erro ao enviar formulário.');
             showFormMessage('error', isEnglish
                 ? '✗ Error sending message. Please try again or contact us via WhatsApp.'
                 : '✗ Erro ao enviar mensagem. Tente novamente ou entre em contato pelo WhatsApp.');
